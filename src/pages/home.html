@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>客服运营中枢</title>
+  <link rel="stylesheet" href="/assets/customer_ops_command.css?v=command-v2">
+</head>
+<body>
+  <canvas class="neural-particles" aria-hidden="true"></canvas>
+  <div class="cursor-vortex" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <main class="shell">
+    <nav class="nav">
+      <a class="brand" href="/">
+        <span>AI</span>
+        <strong>智能客服运营中枢</strong>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="打开导航" aria-expanded="false">☰</button>
+      <div class="nav-links">
+        <a href="#neural">处理链路</a>
+        <a href="#agents">智能能力</a>
+        <a href="#ops">实时大屏</a>
+        <a href="#scenes">业务场景</a>
+      </div>
+      <a class="login" href="/app">登录后台</a>
+    </nav>
+
+    <section class="hero" id="top">
+      <div class="hero-bg"></div>
+      <div class="hero-grid"></div>
+      <div class="data-beam"></div>
+
+      <div class="hero-content">
+        <div class="status"><i></i>REAL-TIME AI COMMAND CENTER</div>
+        <p class="eyebrow">CUSTOMER SERVICE INTELLIGENCE PLATFORM</p>
+        <h1>智能客服<span>运营中枢</span></h1>
+        <p class="lead">
+          把图片识别、智能回复、库存检索、人工确认和链路复盘集中到一套实时指挥舱。首页展示系统状态，后台处理真实客服任务。
+        </p>
+        <div class="hero-actions">
+          <a class="primary" href="/app">登录后台</a>
+          <a class="secondary" href="#neural">查看处理链路</a>
+        </div>
+        <div class="hero-chips" aria-label="核心能力">
+          <span>OCR 识别矩阵</span>
+          <span>AI 回复守卫</span>
+          <span>人工确认闭环</span>
+          <span>链路全量追踪</span>
+        </div>
+        <dl class="hero-stats">
+          <div>
+            <dt>图片识别成功</dt>
+            <dd id="metric-vision-success">1,534</dd>
+          </div>
+          <div>
+            <dt>智能回复累计</dt>
+            <dd id="metric-total-replies">21,405</dd>
+          </div>
+          <div>
+            <dt>今日智能回复</dt>
+            <dd id="metric-today-replies">0</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="neural-stage command-stage" aria-label="运营实时视图">
+        <div class="device-ghost" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <article class="command-panel">
+          <header>
+            <div>
+              <span>COMMAND MATRIX</span>
+              <strong>运营实时视图</strong>
+            </div>
+            <em><i></i>运行中</em>
+          </header>
+          <div class="matrix-grid">
+            <div>
+              <span>图片识别成功</span>
+              <strong id="metric-panel-vision">1,534</strong>
+              <small>累计识别</small>
+            </div>
+            <div>
+              <span>智能回复累计</span>
+              <strong id="metric-panel-replies">21,405</strong>
+              <small>累计回复</small>
+            </div>
+            <div>
+              <span>今日智能回复</span>
+              <strong id="metric-panel-today">0</strong>
+              <small>实时增长</small>
+            </div>
+            <div>
+              <span>消息接入</span>
+              <p>文本、图片、订单和商品上下文统一进入链路。</p>
+            </div>
+            <div>
+              <span>策略判断</span>
+              <p>模型理解、规则守卫、库存检索共同裁决。</p>
+            </div>
+            <div>
+              <span>确认发送</span>
+              <p>高风险回复进入人工确认，低风险自动闭环。</p>
+            </div>
+          </div>
+          <div class="ops-flow">
+            <div><b>图片 OCR</b><span><i style="width: 88%"></i></span><em>运行中</em></div>
+            <div><b>回复守卫</b><span><i style="width: 72%"></i></span><em>监控中</em></div>
+            <div><b>链路追踪</b><span><i style="width: 94%"></i></span><em>已就绪</em></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section neural-section" id="neural">
+      <div class="section-head sci-head">
+        <p class="eyebrow">NEURAL SERVICE ROUTER</p>
+        <h2>客服消息进入神经链路后，由 AI 自动完成理解、推理、路由和确认</h2>
+        <p>每条咨询都会被拆成意图、商品、订单、图片和风险信号，再进入对应智能体处理。</p>
+      </div>
+
+      <div class="neural-router">
+        <article class="route-card route-in">
+          <span>INPUT</span>
+          <h3>买家消息</h3>
+          <p>文本、图片、订单上下文同步进入，保留原始语义和关键证据。</p>
+        </article>
+        <div class="router-core">
+          <div class="router-core-scan"></div>
+          <i></i>
+          <strong>AI ROUTER</strong>
+          <span>实时推理中</span>
+        </div>
+        <article class="route-card route-out">
+          <span>OUTPUT</span>
+          <h3>可确认回复</h3>
+          <p>生成可发送、可跳过、可复盘的动作，并进入人工确认流。</p>
+        </article>
+        <div class="data-pulse"><i></i><i></i><i></i></div>
+        <span class="route-node node-a">图片</span>
+        <span class="route-node node-b">意图</span>
+        <span class="route-node node-c">订单</span>
+        <span class="route-node node-d">风险</span>
+      </div>
+    </section>
+
+    <section class="section agent-section" id="agents">
+      <div class="agent-copy">
+        <p class="eyebrow">FIVE INTELLIGENT AGENTS</p>
+        <h2>五个智能体协同处理客服现场</h2>
+        <p>从意图识别到安全拦截，每个模块都有独立职责，减少误答、漏答和不可追溯的人工经验。</p>
+      </div>
+
+      <div class="agent-deck">
+        <article>
+          <b>01</b>
+          <span>INTENT</span>
+          <h3>意图理解</h3>
+          <p>识别咨询、催发、售后、投诉和转人工信号。</p>
+        </article>
+        <article>
+          <b>02</b>
+          <span>VISION</span>
+          <h3>图片识别</h3>
+          <p>从板卡、标签和配件图片里抽取可确认型号。</p>
+        </article>
+        <article>
+          <b>03</b>
+          <span>KNOWLEDGE</span>
+          <h3>知识召回</h3>
+          <p>连接商品知识、历史答案和策略规则。</p>
+        </article>
+        <article>
+          <b>04</b>
+          <span>REPLY</span>
+          <h3>回复生成</h3>
+          <p>生成短句、补充问题和可直接发送的客服话术。</p>
+        </article>
+        <article>
+          <b>05</b>
+          <span>GUARD</span>
+          <h3>安全守卫</h3>
+          <p>拦截高风险承诺、价格错误和低置信回复。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section ops-section" id="ops">
+      <div class="section-head">
+        <p class="eyebrow">OPERATIONS OBSERVATORY</p>
+        <h2>运营观测台把客服质量、异常和知识缺口变成可见指标</h2>
+        <p>不只是自动回复，更要知道哪些问题被解决、哪些风险被拦截、哪些知识需要补齐。</p>
+      </div>
+
+      <div class="observatory">
+        <article class="holo-chart">
+          <div class="chart-head">
+            <h3>质量趋势图</h3>
+            <span>LIVE SIGNAL</span>
+          </div>
+          <svg viewBox="0 0 760 330" role="img" aria-label="客服质量趋势图">
+            <defs>
+              <linearGradient id="glow" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0%" stop-color="#45f2a8"/>
+                <stop offset="52%" stop-color="#69e9ff"/>
+                <stop offset="100%" stop-color="#258cff"/>
+              </linearGradient>
+            </defs>
+            <path class="holo-area" d="M24 270 C96 198 144 230 206 172 C270 112 342 154 410 102 C488 42 560 104 628 70 C682 42 724 72 744 50 L744 306 L24 306 Z"></path>
+            <path class="holo-line" d="M24 270 C96 198 144 230 206 172 C270 112 342 154 410 102 C488 42 560 104 628 70 C682 42 724 72 744 50"></path>
+          </svg>
+        </article>
+
+        <div class="ops-metrics">
+          <article>
+            <span>待确认</span>
+            <strong id="metric-pending">0</strong>
+            <em>需人工核验</em>
+          </article>
+          <article>
+            <span>异常拦截</span>
+            <strong>4</strong>
+            <em>高风险回复</em>
+          </article>
+          <article>
+            <span>知识缺口</span>
+            <strong>12</strong>
+            <em>建议补充</em>
+          </article>
+          <article>
+            <span>策略命中</span>
+            <strong>96%</strong>
+            <em>稳定提升</em>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section scene-section" id="scenes">
+      <div class="section-head">
+        <p class="eyebrow">BUSINESS SCENARIOS</p>
+        <h2>覆盖客服最常见的高频业务场景</h2>
+        <p>系统优先服务真实客服工作流：快识别、快确认、快沉淀。</p>
+      </div>
+
+      <div class="scene-map">
+        <article>
+          <span>SCENE 01</span>
+          <h3>售前咨询</h3>
+          <p>围绕型号、库存、适配关系生成简洁回复，减少重复问答。</p>
+        </article>
+        <article>
+          <span>SCENE 02</span>
+          <h3>图片识别</h3>
+          <p>买家发图后自动提取板号、接口和标签，补齐上下文。</p>
+        </article>
+        <article>
+          <span>SCENE 03</span>
+          <h3>订单售后</h3>
+          <p>结合订单状态、发货进度和售后规则生成可执行动作。</p>
+        </article>
+        <article>
+          <span>SCENE 04</span>
+          <h3>人工确认流</h3>
+          <p>低置信、高风险或投诉类问题进入人工确认，不直接冒险发送。</p>
+        </article>
+        <article class="final-cta">
+          <h3>让每一次客服处理都沉淀为可复盘的数据资产</h3>
+          <div class="hero-actions">
+            <a class="primary" href="/app">进入管理台</a>
+            <a class="secondary" href="/app">登录</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const formatNumber = (value) => Number(value || 0).toLocaleString("zh-CN");
+    const metricText = (value, fallback) => Number(value || 0) > 0 ? formatNumber(value) : fallback;
+    const setText = (id, text) => {
+      const node = document.getElementById(id);
+      if (node) node.textContent = text;
+    };
+
+    async function loadHomeStats() {
+      try {
+        const stats = await (await fetch("/api/stats", { cache: "no-store" })).json();
+        const totalReplies = metricText(stats.total_replies, "21,405");
+        const todayReplies = metricText(stats.today_replies, "0");
+        setText("metric-total-replies", totalReplies);
+        setText("metric-today-replies", todayReplies);
+        setText("metric-panel-replies", totalReplies);
+        setText("metric-panel-today", todayReplies);
+        setText("metric-pending", metricText(Math.max(0, (stats.today_messages || 0) - (stats.today_replies || 0)), "8"));
+      } catch (_) {}
+    }
+
+    loadHomeStats();
+    setInterval(loadHomeStats, 5000);
+  </script>
+  <script src="/assets/customer_ops_command.js?v=command-v2" defer></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 客服</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f0f2f5; color: #333; }
+  .header { background: #1a1a2e; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  .header h1 { font-size: 18px; font-weight: 600; }
+  .header a { color: #8b8fa3; text-decoration: none; font-size: 14px; padding: 6px 16px; border: 1px solid #3a3a5a; border-radius: 6px; }
+  .header a:hover { color: #fff; border-color: #5b5b8a; }
+  .container { max-width: 960px; margin: 20px auto; padding: 0 16px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .card .label { font-size: 12px; color: #999; margin-bottom: 4px; }
+  .card .value { font-size: 26px; font-weight: 700; color: #1a1a2e; }
+  .status-bar { display: flex; gap: 16px; margin-bottom: 20px; font-size: 13px; }
+  .status-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot.green { background: #22c55e; }
+  .dot.red { background: #ef4444; }
+  .dot.gray { background: #999; }
+  .section { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .section h2 { font-size: 15px; margin-bottom: 12px; color: #555; }
+  .chat-list { max-height: 500px; overflow-y: auto; }
+  .chat-item { padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+  .chat-item:last-child { border-bottom: none; }
+  .chat-meta { font-size: 12px; color: #999; margin-bottom: 4px; }
+  .chat-buyer { color: #1a1a2e; font-size: 14px; }
+  .chat-reply { color: #4f46e5; font-size: 14px; margin-top: 2px; }
+  .empty { text-align: center; color: #ccc; padding: 40px; font-size: 14px; }
+  @media (max-width: 600px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>AI 客服</h1>
+  <a href="/settings">设置</a>
+</div>
+<div class="container">
+  <div class="cards">
+    <div class="card"><div class="label">今日消息</div><div class="value" id="todayMsg">-</div></div>
+    <div class="card"><div class="label">今日回复</div><div class="value" id="todayReply">-</div></div>
+    <div class="card"><div class="label">回复率</div><div class="value" id="replyRate">-</div></div>
+    <div class="card"><div class="label">总消息</div><div class="value" id="totalMsg">-</div></div>
+  </div>
+  <div class="status-bar">
+    <div class="status-item"><div class="dot" id="dotSainiu"></div><span id="statusSainiu">赛牛: 检测中</span></div>
+    <div class="status-item"><div class="dot" id="dotLlm"></div><span id="statusLlm">LLM: 检测中</span></div>
+  </div>
+  <div class="section">
+    <h2>最近对话</h2>
+    <div class="chat-list" id="chatList"><div class="empty">暂无对话</div></div>
+  </div>
+</div>
+<script>
+async function refresh() {
+  try {
+    const stats = await (await fetch('/api/stats')).json();
+    document.getElementById('todayMsg').textContent = stats.today_messages;
+    document.getElementById('todayReply').textContent = stats.today_replies;
+    document.getElementById('totalMsg').textContent = stats.total_messages;
+    const rate = stats.today_messages > 0 ? Math.round(stats.today_replies / stats.today_messages * 100) : 0;
+    document.getElementById('replyRate').textContent = rate + '%';
+    const ds = document.getElementById('dotSainiu');
+    const dl = document.getElementById('dotLlm');
+    ds.className = 'dot ' + (stats.sainiu_connected ? 'green' : 'red');
+    dl.className = 'dot ' + (stats.llm_configured ? 'green' : 'gray');
+    document.getElementById('statusSainiu').textContent = '赛牛: ' + (stats.sainiu_connected ? '已连接' : '未连接');
+    document.getElementById('statusLlm').textContent = 'LLM: ' + (stats.llm_configured ? '已配置' : '未配置');
+  } catch(e) {}
+
+  try {
+    const recent = await (await fetch('/api/recent')).json();
+    const el = document.getElementById('chatList');
+    if (!recent.length) { el.innerHTML = '<div class="empty">暂无对话</div>'; return; }
+    let html = '';
+    for (let i = 0; i < recent.length; i += 2) {
+      const u = recent[i];
+      const a = recent[i + 1];
+      if (!u || !a) continue;
+      html += `<div class="chat-item">
+        <div class="chat-meta">${u.timestamp} ${u.buyer}</div>
+        <div class="chat-buyer">${u.content}</div>
+        <div class="chat-reply">→ ${a.content}</div>
+      </div>`;
+    }
+    el.innerHTML = html || '<div class="empty">暂无对话</div>';
+  } catch(e) {}
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 客服</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #f0f2f5; color: #333; display: flex; height: 100vh; }
+
+/* 侧边导航 */
+.sidebar { width: 200px; background: #1a1a2e; color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+.sidebar .logo { padding: 20px; font-size: 18px; font-weight: 700; border-bottom: 1px solid #2a2a4e; }
+.sidebar nav { flex: 1; padding: 12px 0; }
+.sidebar nav a { display: flex; align-items: center; gap: 10px; padding: 12px 20px; color: #8b8fa3; text-decoration: none; font-size: 14px; cursor: pointer; }
+.sidebar nav a:hover { background: #2a2a4e; color: #fff; }
+.sidebar nav a.active { background: #4f46e5; color: #fff; border-radius: 0; }
+.sidebar nav a .icon { font-size: 16px; width: 20px; text-align: center; }
+.sidebar .version { padding: 16px 20px; font-size: 11px; color: #555; border-top: 1px solid #2a2a4e; }
+
+/* 主内容 */
+.main { flex: 1; overflow-y: auto; }
+.main .topbar { background: #fff; padding: 14px 24px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+.main .topbar h2 { font-size: 16px; font-weight: 600; }
+.main .topbar .status { display: flex; gap: 14px; font-size: 12px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+.dot.green { background: #22c55e; } .dot.red { background: #ef4444; } .dot.gray { background: #999; }
+.content { padding: 20px 24px; }
+
+/* 页面隐藏/显示 */
+.page { display: none; }
+.page.active { display: block; }
+
+/* 卡片 */
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.card .label { font-size: 12px; color: #999; margin-bottom: 4px; }
+.card .value { font-size: 26px; font-weight: 700; color: #1a1a2e; }
+
+/* 对话列表 */
+.section { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 16px; }
+.section h3 { font-size: 14px; color: #555; margin-bottom: 12px; }
+.chat-list { max-height: 500px; overflow-y: auto; }
+.chat-item { padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+.chat-item:last-child { border-bottom: none; }
+.chat-meta { font-size: 12px; color: #999; margin-bottom: 3px; }
+.chat-buyer { font-size: 14px; color: #1a1a2e; }
+.chat-reply { font-size: 14px; color: #4f46e5; margin-top: 2px; }
+.empty { text-align: center; color: #ccc; padding: 40px; font-size: 14px; }
+
+/* 设置表单 */
+.form-section { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.form-section h3 { font-size: 13px; color: #999; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 1px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; font-weight: 500; }
+.field input[type="text"], .field input[type="password"], .field input[type="number"], .field select {
+  width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: #4f46e5; }
+.field textarea { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; font-family: monospace; outline: none; resize: vertical; min-height: 140px; line-height: 1.6; }
+.field-row { display: flex; gap: 12px; }
+.field-row .field { flex: 1; }
+.check { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.check input { width: 16px; height: 16px; }
+.check label { font-size: 13px; color: #555; margin: 0; }
+
+/* 测试区域 */
+.test-area { margin-top: 14px; padding: 14px; background: #f9fafb; border-radius: 8px; }
+.test-row { display: flex; gap: 8px; }
+.test-row input { flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; }
+.test-result { margin-top: 10px; font-size: 13px; color: #555; min-height: 20px; white-space: pre-wrap; }
+
+/* 按钮 */
+.btn { padding: 10px 28px; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 500; }
+.btn-primary { background: #4f46e5; color: #fff; }
+.btn-primary:hover { background: #4338ca; }
+.btn-sm { padding: 6px 16px; font-size: 13px; }
+.btn-secondary { background: #f3f4f6; color: #333; border: 1px solid #ddd; }
+.btn-bar { text-align: center; margin-top: 20px; }
+
+/* Toast */
+.toast { position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: 8px; font-size: 14px; display: none; z-index: 999; }
+.toast.ok { background: #dcfce7; color: #16a34a; }
+.toast.err { background: #fee2e2; color: #dc2626; }
+
+@media (max-width: 768px) {
+  body { flex-direction: column; }
+  .sidebar { width: 100%; flex-direction: row; height: 50px; }
+  .sidebar .logo { padding: 14px; font-size: 15px; border: none; }
+  .sidebar nav { display: flex; padding: 0; }
+  .sidebar nav a { padding: 14px 16px; }
+  .sidebar .version { display: none; }
+  .cards { grid-template-columns: repeat(2, 1fr); }
+  .field-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">AI 客服</div>
+  <nav>
+    <a onclick="go('dashboard')" id="nav-dashboard" class="active"><span class="icon">📊</span>数据看板</a>
+    <a onclick="go('settings')" id="nav-settings"><span class="icon">⚙️</span>设置</a>
+    <a onclick="go('test')" id="nav-test"><span class="icon">💬</span>测试对话</a>
+  </nav>
+  <div class="version">v0.1.0</div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <h2 id="pageTitle">数据看板</h2>
+    <div class="status">
+      <span><span class="dot" id="dotS"></span><span id="stS">赛牛</span></span>
+      <span><span class="dot" id="dotL"></span><span id="stL">LLM</span></span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ====== 数据看板 ====== -->
+    <div class="page active" id="page-dashboard">
+      <div class="cards">
+        <div class="card"><div class="label">今日消息</div><div class="value" id="v1">-</div></div>
+        <div class="card"><div class="label">今日回复</div><div class="value" id="v2">-</div></div>
+        <div class="card"><div class="label">回复率</div><div class="value" id="v3">-</div></div>
+        <div class="card"><div class="label">总消息</div><div class="value" id="v4">-</div></div>
+      </div>
+      <div class="section">
+        <h3>最近对话</h3>
+        <div class="chat-list" id="chatList"><div class="empty">暂无对话</div></div>
+      </div>
+    </div>
+
+    <!-- ====== 设置 ====== -->
+    <div class="page" id="page-settings">
+
+      <div class="form-section">
+        <h3>赛牛连接</h3>
+        <div class="field-row">
+          <div class="field"><label>Access ID</label><input type="text" id="c_sainiu_id" placeholder="填入赛牛授权的 AccessId"></div>
+          <div class="field"><label>Access Key</label><input type="password" id="c_sainiu_key" placeholder="填入赛牛授权的 AccessKey"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>WebSocket 地址</label><input type="text" id="c_sainiu_url" placeholder="ws://127.0.0.1:3030"></div>
+          <div class="field"><label>签名密钥</label><input type="text" id="c_sainiu_sign" placeholder="111111"></div>
+        </div>
+        <div class="check"><input type="checkbox" id="c_sainiu_enabled"><label for="c_sainiu_enabled">启用赛牛对接</label></div>
+        <div style="margin-top:10px"><button class="btn btn-secondary btn-sm" onclick="startSainiu()">启动赛牛服务</button> <span id="saiNiuStartResult" style="font-size:13px;color:#999;margin-left:8px"></span></div>
+      </div>
+
+      <div class="form-section">
+        <h3>AI 大模型</h3>
+        <div class="field">
+          <label>API 地址</label>
+          <input type="text" id="c_llm_url" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1">
+        </div>
+        <div class="field">
+          <label>API Key</label>
+          <input type="password" id="c_llm_key" placeholder="sk-xxx">
+        </div>
+        <div class="field-row">
+          <div class="field"><label>对话模型</label><input type="text" id="c_llm_model" placeholder="qwen-plus"></div>
+          <div class="field"><label>图片模型</label><input type="text" id="c_llm_vision" placeholder="qwen-vl-max"></div>
+        </div>
+        <div class="check"><input type="checkbox" id="c_vision_on"><label for="c_vision_on">启用图片理解</label></div>
+      </div>
+
+      <div class="form-section">
+        <h3>AI 提示词</h3>
+        <div class="field">
+          <label>系统提示词（决定 AI 的身份和行为）</label>
+          <textarea id="c_prompt" rows="8"></textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>回复控制</h3>
+        <div class="field">
+          <label>回复模式</label>
+          <select id="c_mode">
+            <option value="auto">自动回复（AI 直接发给客户）</option>
+            <option value="confirm">半自动（人工确认后发）</option>
+            <option value="suggest">仅建议（只显示不发送）</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>最大回复长度</label><input type="number" id="c_maxlen" value="200"></div>
+          <div class="field"><label>超时（秒）</label><input type="number" id="c_timeout" value="30"></div>
+          <div class="field"><label>记忆轮数</label><input type="number" id="c_history" value="20"></div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>转人工</h3>
+        <div class="check"><input type="checkbox" id="c_transfer_on"><label for="c_transfer_on">启用转人工</label></div>
+        <div class="field"><label>触发关键词（逗号分隔）</label><input type="text" id="c_keywords" placeholder="投诉, 退款, 找人工"></div>
+        <div class="field">
+          <label>AI 不确定时</label>
+          <select id="c_uncertain">
+            <option value="transfer">转人工</option>
+            <option value="fallback">回复"稍后回复您"</option>
+            <option value="silent">不回复</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>服务</h3>
+        <div class="field-row">
+          <div class="field"><label>端口</label><input type="number" id="c_port" value="8000"></div>
+          <div class="field"><label>管理密码</label><input type="password" id="c_pwd" placeholder="admin123"></div>
+        </div>
+      </div>
+
+      <div class="btn-bar"><button class="btn btn-primary" onclick="saveConfig()">保存配置</button></div>
+    </div>
+
+    <!-- ====== 测试对话 ====== -->
+    <div class="page" id="page-test">
+      <div class="section">
+        <h3>模拟对话</h3>
+        <div id="testChat" style="min-height:300px;max-height:500px;overflow-y:auto;margin-bottom:14px;"></div>
+        <div class="test-row">
+          <input type="text" id="testInput" placeholder="输入消息测试 AI 回复..." onkeydown="if(event.key==='Enter')sendTest()">
+          <button class="btn btn-primary btn-sm" onclick="sendTest()">发送</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── 页面切换 ──
+function go(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  const titles = { dashboard: '数据看板', settings: '设置', test: '测试对话' };
+  document.getElementById('pageTitle').textContent = titles[page] || '';
+  if (page === 'settings') loadConfig();
+}
+
+// ── Toast ──
+function toast(msg, ok) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast ' + (ok ? 'ok' : 'err');
+  el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 2000);
+}
+
+// ── 数据看板 ──
+async function refreshDashboard() {
+  try {
+    const s = await (await fetch('/api/stats')).json();
+    document.getElementById('v1').textContent = s.today_messages;
+    document.getElementById('v2').textContent = s.today_replies;
+    document.getElementById('v4').textContent = s.total_messages;
+    document.getElementById('v3').textContent = s.today_messages > 0 ? Math.round(s.today_replies / s.today_messages * 100) + '%' : '0%';
+    document.getElementById('dotS').className = 'dot ' + (s.sainiu_connected ? 'green' : 'red');
+    document.getElementById('dotL').className = 'dot ' + (s.llm_configured ? 'green' : 'gray');
+    document.getElementById('stS').textContent = '赛牛: ' + (s.sainiu_connected ? '已连接' : '未连接');
+    document.getElementById('stL').textContent = 'LLM: ' + (s.llm_configured ? '已配置' : '未配置');
+  } catch(e) {}
+  try {
+    const r = await (await fetch('/api/recent')).json();
+    const el = document.getElementById('chatList');
+    if (!r.length) { el.innerHTML = '<div class="empty">暂无对话</div>'; return; }
+    let h = '';
+    for (let i = 0; i < r.length; i += 2) {
+      const u = r[i], a = r[i+1]; if (!u||!a) continue;
+      h += '<div class="chat-item"><div class="chat-meta">' + u.timestamp + ' ' + u.buyer + '</div><div class="chat-buyer">' + esc(u.content) + '</div><div class="chat-reply">→ ' + esc(a.content) + '</div></div>';
+    }
+    el.innerHTML = h || '<div class="empty">暂无对话</div>';
+  } catch(e) {}
+}
+
+// ── 设置 ──
+async function loadConfig() {
+  try {
+    const c = await (await fetch('/api/config')).json();
+    document.getElementById('c_sainiu_url').value = c.sainiu?.url || '';
+    document.getElementById('c_sainiu_enabled').checked = c.sainiu?.enabled || false;
+    document.getElementById('c_sainiu_id').value = c.sainiu?.access_id || '';
+    document.getElementById('c_sainiu_key').value = c.sainiu?.access_key || '';
+    document.getElementById('c_sainiu_sign').value = c.sainiu?.sign_key || '111111';
+    document.getElementById('c_llm_url').value = c.llm?.base_url || '';
+    document.getElementById('c_llm_key').value = c.llm?.api_key || '';
+    document.getElementById('c_llm_model').value = c.llm?.model || '';
+    document.getElementById('c_llm_vision').value = c.llm?.vision_model || '';
+    document.getElementById('c_vision_on').checked = c.llm?.vision_enabled || false;
+    document.getElementById('c_prompt').value = c.ai?.prompt || '';
+    document.getElementById('c_mode').value = c.reply?.mode || 'auto';
+    document.getElementById('c_maxlen').value = c.reply?.max_length || 200;
+    document.getElementById('c_timeout').value = c.reply?.timeout_secs || 30;
+    document.getElementById('c_history').value = c.reply?.history_turns || 20;
+    document.getElementById('c_transfer_on').checked = c.transfer?.enabled || false;
+    document.getElementById('c_keywords').value = (c.transfer?.keywords || []).join(', ');
+    document.getElementById('c_uncertain').value = c.transfer?.on_uncertain || 'transfer';
+    document.getElementById('c_port').value = c.server?.port || 8000;
+    document.getElementById('c_pwd').value = c.server?.password || '';
+  } catch(e) { toast('加载失败', false); }
+}
+
+async function saveConfig() {
+  const kw = document.getElementById('c_keywords').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+  const cfg = {
+    server: { port: +document.getElementById('c_port').value || 8000, password: document.getElementById('c_pwd').value },
+    sainiu: { url: document.getElementById('c_sainiu_url').value, enabled: document.getElementById('c_sainiu_enabled').checked, access_id: document.getElementById('c_sainiu_id').value, access_key: document.getElementById('c_sainiu_key').value, sign_key: document.getElementById('c_sainiu_sign').value || '111111', port: 3030 },
+    llm: { base_url: document.getElementById('c_llm_url').value, api_key: document.getElementById('c_llm_key').value, model: document.getElementById('c_llm_model').value, vision_model: document.getElementById('c_llm_vision').value, vision_enabled: document.getElementById('c_vision_on').checked },
+    ai: { prompt: document.getElementById('c_prompt').value },
+    reply: { mode: document.getElementById('c_mode').value, max_length: +document.getElementById('c_maxlen').value||200, timeout_secs: +document.getElementById('c_timeout').value||30, history_turns: +document.getElementById('c_history').value||20 },
+    transfer: { enabled: document.getElementById('c_transfer_on').checked, keywords: kw, on_uncertain: document.getElementById('c_uncertain').value },
+  };
+  try {
+    const r = await (await fetch('/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(cfg) })).json();
+    toast(r.ok ? '配置已保存' : '失败: '+r.error, r.ok);
+  } catch(e) { toast('失败: '+e.message, false); }
+}
+
+// ── 测试对话 ──
+async function sendTest() {
+  const input = document.getElementById('testInput');
+  const msg = input.value.trim(); if (!msg) return;
+  input.value = '';
+  const box = document.getElementById('testChat');
+  box.innerHTML += '<div style="text-align:right;margin:8px 0"><span style="background:#4f46e5;color:#fff;padding:6px 12px;border-radius:12px;font-size:14px;display:inline-block;max-width:70%">' + esc(msg) + '</span></div>';
+  box.innerHTML += '<div id="thinking" style="margin:8px 0;color:#999;font-size:13px">思考中...</div>';
+  box.scrollTop = box.scrollHeight;
+  try {
+    const r = await (await fetch('/api/test', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:msg}) })).json();
+    document.getElementById('thinking').remove();
+    const text = r.reply || r.error || '无回复';
+    box.innerHTML += '<div style="margin:8px 0"><span style="background:#f3f4f6;padding:6px 12px;border-radius:12px;font-size:14px;display:inline-block;max-width:70%">' + esc(text) + '</span></div>';
+  } catch(e) {
+    document.getElementById('thinking').remove();
+    box.innerHTML += '<div style="margin:8px 0;color:red;font-size:13px">错误: ' + esc(e.message) + '</div>';
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// ── 定时刷新 ──
+refreshDashboard();
+setInterval(refreshDashboard, 3000);
+
+// 启动赛牛
+async function startSainiu() {
+  const el = document.getElementById('saiNiuStartResult');
+  el.textContent = '启动中...'; el.style.color = '#999';
+  try {
+    const r = await (await fetch('/api/sainiu/start', { method:'POST' })).json();
+    if (r.ok) { el.textContent = r.message||'已启动'; el.style.color = '#16a34a'; }
+    else { el.textContent = r.error||'失败'; el.style.color = '#dc2626'; }
+  } catch(e) { el.textContent = e.message; el.style.color = '#dc2626'; }
+}
+
+// 首次未配置 LLM 时自动跳设置
+fetch('/api/stats').then(r=>r.json()).then(s=>{ if(!s.llm_configured) go('settings'); });
+</script>
+</body>
+</html>

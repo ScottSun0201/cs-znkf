@@ -1,0 +1,2 @@
+{"ts":"2026-05-24T02:08:50.058632+00:00","run_id":"run-test-20260524-020850058632000","kind":"test_mode_on","buyer_nick":"alice","seller":"shopA","payload":{"trigger":"@@hello"}}
+{"ts":"2026-05-24T02:08:50.062295+00:00","run_id":"run-test-20260524-020850058632000","kind":"test_mode_off","buyer_nick":"alice","seller":"shopA","payload":{"trigger":"@@exit"}}
